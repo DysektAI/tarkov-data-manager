@@ -52,10 +52,11 @@
         "name": "Make Amends - Buyout",
         "taskRequirementsAdded": [
             {
-                "task": "625d7005a4eb80027c4f2e09",
-                "name": "Knock-Knock",
+                "task": "625d700cc48e6c62a440fab5",
+                "name": "To the Light - Getting Acquainted",
                 "status": [
-                    "complete"
+                    "complete",
+                    "failed"
                 ]
             }
         ]

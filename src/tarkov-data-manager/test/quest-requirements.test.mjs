@@ -149,3 +149,11 @@ test('no access quest is also handled by the manual quest files', () => {
         assert.deepEqual(accessIds.filter(id => data[id]), [], file);
     }
 });
+
+test('Make Amends starts from the quest that unlocks Lightkeeper, not from a retired one', () => {
+    const [requirement, ...others] = readData('changed_quests')[BUYOUT].taskRequirementsAdded;
+    assert.deepEqual(others, []);
+    assert.equal(requirement.task, LIGHTKEEPER_UNLOCK_QUEST_ID);
+    // access can be lost after finishing the quest or by failing it
+    assert.deepEqual(requirement.status, ['complete', 'failed']);
+});
