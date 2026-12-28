@@ -17,9 +17,12 @@ export const LIGHTKEEPER_ACCESS_QUESTS = Object.freeze({
     [LIGHTKEEPER_UNLOCK_QUEST_ID]: 'To the Light - Getting Acquainted',
 });
 
+// The modes in which these quests were reported missing (#886). Other modes only get what their own source lists.
+export const LIGHTKEEPER_ACCESS_GAME_MODES = Object.freeze(['regular', 'pve']);
+
 /**
  * Adds the listed quests that `quests` lacks, using a second source. Quests already present are never changed,
- * and the second source is only loaded if something is missing. If it can't be loaded, `quests` is returned as is.
+ * and the second source is only asked for the missing ids. If it can't be loaded, `quests` is returned as is.
  */
 export async function addMissingQuests(quests, questIds, loadFallback, onError = () => {}) {
     const missingIds = questIds.filter(id => !quests[id]);
@@ -28,7 +31,7 @@ export async function addMissingQuests(quests, questIds, loadFallback, onError =
     }
     let fallback;
     try {
-        fallback = await loadFallback();
+        fallback = await loadFallback(missingIds);
     } catch (error) {
         onError(error);
         return quests;

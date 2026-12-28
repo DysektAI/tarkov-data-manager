@@ -13,6 +13,7 @@ import { createAndUploadFromSource } from '../modules/image-create.mjs';
 import cloudflare from '../modules/cloudflare.mjs';
 import {
     collectRequiredTasks,
+    LIGHTKEEPER_ACCESS_GAME_MODES,
     LIGHTKEEPER_ACCESS_QUESTS,
     LIGHTKEEPER_UNLOCK_QUEST_ID,
 } from '../modules/quest-requirements.mjs';
@@ -567,7 +568,7 @@ class UpdateQuestsJob extends DataJob {
             }
 
             const missingAccessQuests = Object.keys(LIGHTKEEPER_ACCESS_QUESTS).filter(id => !quests.Task.some(task => task.id === id));
-            if (missingAccessQuests.length > 0) {
+            if (LIGHTKEEPER_ACCESS_GAME_MODES.includes(gameMode.name) && missingAccessQuests.length > 0) {
                 const missingText = `${gameMode.name}: ${missingAccessQuests.map(id => `${LIGHTKEEPER_ACCESS_QUESTS[id]} ${id}`).join(', ')}`;
                 this.logger.warn(`Missing Lightkeeper access quests for ${missingText}`);
                 this.addJobSummary(missingText, 'Missing Lightkeeper Access Quests');

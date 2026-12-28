@@ -321,7 +321,7 @@ const tarkovSpt = {
         return downloadJson('quests.json', `${sptDataPath}templates/quests.json`, download).then(data =>{
             for (const quest of Object.values(data)) {
                 for (const conditionType in quest.conditions) {
-                    for (const condition of quest.conditions[conditionType]) {
+                    for (const condition in quest.conditions[conditionType]) {
                         if (condition.zoneId) {
                             condition.zoneIds = [condition.zoneId];
                             delete condition.zoneId;
@@ -337,8 +337,37 @@ const tarkovSpt = {
                     delete quest.localization[eftLocale];
                 }
             }
-            return data;
         });
+    },
+    // Returns only the requested quests, prepared for the quests job. If downloading fails, the cached copy is used.
+    questsById: async (questIds, options = defaultOptions) => {
+        const { download } = merge(options);
+        const getQuests = refresh => downloadJson('quests.json', `${sptDataPath}templates/quests.json`, refresh);
+        const allQuests = await getQuests(download).catch(error => {
+            if (!download) {
+                return Promise.reject(error);
+            }
+            console.error('Error downloading SPT quests; trying cached copy', error);
+            return getQuests(false);
+        });
+        const quests = {};
+        for (const id of questIds) {
+            const quest = allQuests[id];
+            if (!quest) {
+                continue;
+            }
+            for (const condition of Object.values(quest.conditions).flat()) {
+                if (condition.zoneId) {
+                    condition.zoneIds = [condition.zoneId];
+                    delete condition.zoneId;
+                }
+            }
+            quest.localization = Object.fromEntries(
+                Object.entries(quest.localization ?? {}).map(([eftLocale, values]) => [getIsoLocale(eftLocale), values]),
+            );
+            quests[id] = quest;
+        }
+        return quests;
     },
     questConfig: (options = defaultOptions) => {
         const { download } = merge(options);
