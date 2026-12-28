@@ -12,10 +12,10 @@ import tarkovDevData from '../modules/tarkov-data-tarkov-dev.mjs';
 import { createAndUploadFromSource } from '../modules/image-create.mjs';
 import cloudflare from '../modules/cloudflare.mjs';
 import {
-    collectRequiredTasks,
+    collectKappaTasks,
+    collectLightkeeperTasks,
     LIGHTKEEPER_ACCESS_GAME_MODES,
     LIGHTKEEPER_ACCESS_QUESTS,
-    LIGHTKEEPER_UNLOCK_QUEST_ID,
 } from '../modules/quest-requirements.mjs';
 
 class UpdateQuestsJob extends DataJob {
@@ -575,11 +575,8 @@ class UpdateQuestsJob extends DataJob {
             }
 
             const onMissing = taskId => this.logger.warn(`Task ${taskId} not found for previous requirements`);
-            const neededForKappa = collectRequiredTasks(quests.Task, '5c51aac186f77432ea65c552', { onMissing });
-            const neededForLightkeeper = collectRequiredTasks(quests.Task, LIGHTKEEPER_UNLOCK_QUEST_ID, {
-                includeObjectives: true,
-                onMissing,
-            });
+            const neededForKappa = collectKappaTasks(quests.Task, onMissing);
+            const neededForLightkeeper = collectLightkeeperTasks(quests.Task, onMissing);
             for (const task of quests.Task) {
                 if (neededForKappa.has(task.id)) {
                     task.kappaRequired = true;

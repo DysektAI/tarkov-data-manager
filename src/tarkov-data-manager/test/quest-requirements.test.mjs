@@ -4,6 +4,8 @@ import test from 'node:test';
 
 import {
     addMissingQuests,
+    collectKappaTasks,
+    collectLightkeeperTasks,
     collectRequiredTasks,
     LIGHTKEEPER_ACCESS_QUESTS,
     LIGHTKEEPER_UNLOCK_QUEST_ID,
@@ -51,7 +53,7 @@ const accessTasks = () => accessIds.map((id, index) => {
     return task(id, previous ? [previous] : []);
 });
 
-const lightkeeper = tasks => collectRequiredTasks(tasks, LIGHTKEEPER_UNLOCK_QUEST_ID, { includeObjectives: true });
+const lightkeeper = tasks => collectLightkeeperTasks(tasks);
 
 test('Lightkeeper access needs exactly the eleven To the Light quests', () => {
     assert.deepEqual(Object.keys(LIGHTKEEPER_ACCESS_QUESTS).sort(), accessIds.toSorted());
@@ -91,7 +93,7 @@ test('Kappa requirements follow prerequisites and list alternatives, but not obj
         ...accessTasks(),
     ];
     assert.deepEqual(
-        [...collectRequiredTasks(tasks, COLLECTOR)].sort(),
+        [...collectKappaTasks(tasks)].sort(),
         [COLLECTOR, 'branch A', 'branch B', 'first', 'shared'],
     );
 });
@@ -156,4 +158,13 @@ test('Make Amends starts from the quest that unlocks Lightkeeper, not from a ret
     assert.equal(requirement.task, LIGHTKEEPER_UNLOCK_QUEST_ID);
     // access can be lost after finishing the quest or by failing it
     assert.deepEqual(requirement.status, ['complete', 'failed']);
+});
+
+test('Seasonal keeps the previous Buyout requirement, because the access quests are not filled in there', () => {
+    const overrides = readData('changed_quests_game_mode')[BUYOUT];
+    assert.deepEqual(overrides['pvp-season'].taskRequirementsAdded, [
+        { task: KNOCK_KNOCK, name: 'Knock-Knock', status: ['complete'] },
+    ]);
+    assert.equal(overrides.regular, undefined);
+    assert.equal(overrides.pve, undefined);
 });

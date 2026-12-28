@@ -1,6 +1,9 @@
 // Lightkeeper is unlocked by finishing this quest.
 export const LIGHTKEEPER_UNLOCK_QUEST_ID = '625d700cc48e6c62a440fab5';
 
+// Finishing this quest awards the Kappa container.
+export const KAPPA_QUEST_ID = '5c51aac186f77432ea65c552';
+
 // BSG quest chain 6a69f22bc55d98f3dc0984b0, in order. The Make Amends quests are a separate chain for
 // players who lost access to Lightkeeper, so they don't belong here.
 export const LIGHTKEEPER_ACCESS_QUESTS = Object.freeze({
@@ -81,4 +84,12 @@ export function collectRequiredTasks(tasks, rootTaskId, { includeObjectives = fa
         }
     }
     return required;
+}
+
+export function collectKappaTasks(tasks, onMissing) {
+    return collectRequiredTasks(tasks, KAPPA_QUEST_ID, { onMissing });
+}
+
+export function collectLightkeeperTasks(tasks, onMissing) {
+    return collectRequiredTasks(tasks, LIGHTKEEPER_UNLOCK_QUEST_ID, { includeObjectives: true, onMissing });
 }
