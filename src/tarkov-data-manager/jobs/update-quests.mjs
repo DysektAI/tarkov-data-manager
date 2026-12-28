@@ -11,6 +11,11 @@ import presetData from '../modules/preset-data.mjs';
 import tarkovDevData from '../modules/tarkov-data-tarkov-dev.mjs';
 import { createAndUploadFromSource } from '../modules/image-create.mjs';
 import cloudflare from '../modules/cloudflare.mjs';
+import {
+    collectRequiredTasks,
+    LIGHTKEEPER_ACCESS_QUESTS,
+    LIGHTKEEPER_UNLOCK_QUEST_ID,
+} from '../modules/quest-requirements.mjs';
 
 class UpdateQuestsJob extends DataJob {
     constructor(options) {
@@ -561,30 +566,19 @@ class UpdateQuestsJob extends DataJob {
                 }
             }
 
-            const neededForKappa = new Set();
-            const neededForLightkeeper = new Set();
-            const addPreviousRequirements = (neededSet, taskId, hardRequired) => {
-                if (hardRequired) {
-                    neededSet.add(taskId);
-                }
-                const task = quests.Task.find(task => task.id === taskId);
-                if (!task) {
-                    this.logger.warn(`Task ${taskId} not found for previous requirements`);
-                    return;
-                }
-                for (const failOn of task.failConditions) {
-                    if (failOn.type !== 'taskStatus' || failOn.status[0] !== 'complete') {
-                        continue;
-                    }
-                    neededSet.add(failOn.task);
-                }
-                for (const req of task.taskRequirements) {
-                    //addPreviousRequirements(neededSet, req.task, req.status.length === 1 && req.status[0] === 'complete');
-                    addPreviousRequirements(neededSet, req.task, true);
-                }
-            };
-            addPreviousRequirements(neededForKappa, '5c51aac186f77432ea65c552', true);
-            addPreviousRequirements(neededForLightkeeper, '625d7005a4eb80027c4f2e09', true);
+            const missingAccessQuests = Object.keys(LIGHTKEEPER_ACCESS_QUESTS).filter(id => !quests.Task.some(task => task.id === id));
+            if (missingAccessQuests.length > 0) {
+                const missingText = `${gameMode.name}: ${missingAccessQuests.map(id => `${LIGHTKEEPER_ACCESS_QUESTS[id]} ${id}`).join(', ')}`;
+                this.logger.warn(`Missing Lightkeeper access quests for ${missingText}`);
+                this.addJobSummary(missingText, 'Missing Lightkeeper Access Quests');
+            }
+
+            const onMissing = taskId => this.logger.warn(`Task ${taskId} not found for previous requirements`);
+            const neededForKappa = collectRequiredTasks(quests.Task, '5c51aac186f77432ea65c552', { onMissing });
+            const neededForLightkeeper = collectRequiredTasks(quests.Task, LIGHTKEEPER_UNLOCK_QUEST_ID, {
+                includeObjectives: true,
+                onMissing,
+            });
             for (const task of quests.Task) {
                 if (neededForKappa.has(task.id)) {
                     task.kappaRequired = true;

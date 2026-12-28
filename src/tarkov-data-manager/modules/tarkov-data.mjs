@@ -10,6 +10,7 @@ import mData from './tarkov-data-md.mjs';
 import dataOptions from './data-options.mjs';
 import mapDetailsTools from './tarkov-data-map-details-tools.mjs';
 import dbConnection from './db-connection.mjs';
+import { addMissingQuests, LIGHTKEEPER_ACCESS_QUESTS } from './quest-requirements.mjs';
 
 const mainDataSource = sp;
 
@@ -190,15 +191,21 @@ const dataFunctions = {
         return mainDataSource.prestige(options);
     },
     quests: async (options = defaultOptions) => {
-        const promises = [tarkovDevData.quests(options)];
-        if (options.gameMode === 'pve') {
-            promises.push(spt.quests(options));
-        } else {
-            promises.push(Promise.resolve({}));
-        }
-        const results = await Promise.all(promises);
-        const [devQuests, sptQuests] = results;
-        return Object.assign(devQuests, sptQuests);
+        const quests = await tarkovDevData.quests(options);
+        // The Lightkeeper access quests can be absent from the main source. Only those are taken from SPT:
+        // its other quests include retired ones and would replace the main source's versions.
+        return addMissingQuests(
+            quests,
+            Object.keys(LIGHTKEEPER_ACCESS_QUESTS),
+            () => spt.quests(options).catch(error => {
+                if (!dataOptions.merge(options).download) {
+                    return Promise.reject(error);
+                }
+                console.error('Error downloading SPT quests; trying cached copy', error);
+                return spt.quests({...options, download: false});
+            }),
+            error => console.error('Error getting Lightkeeper access quests from SPT', error),
+        );
     },
     questConfig: (options = defaultOptions) => {
         return spt.questConfig(options);

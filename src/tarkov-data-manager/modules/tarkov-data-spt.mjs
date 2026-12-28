@@ -321,7 +321,7 @@ const tarkovSpt = {
         return downloadJson('quests.json', `${sptDataPath}templates/quests.json`, download).then(data =>{
             for (const quest of Object.values(data)) {
                 for (const conditionType in quest.conditions) {
-                    for (const condition in quest.conditions[conditionType]) {
+                    for (const condition of quest.conditions[conditionType]) {
                         if (condition.zoneId) {
                             condition.zoneIds = [condition.zoneId];
                             delete condition.zoneId;
@@ -337,6 +337,7 @@ const tarkovSpt = {
                     delete quest.localization[eftLocale];
                 }
             }
+            return data;
         });
     },
     questConfig: (options = defaultOptions) => {
