@@ -1,19 +1,4 @@
 {
-    "626148251ed3bb5bcc5bd9ed": {
-        "name": "Make Amends - Buyout",
-        "comment": "Getting Acquainted is only filled in for Regular and PvE, so Seasonal keeps its previous requirement",
-        "pvp-season": {
-            "taskRequirementsAdded": [
-                {
-                    "task": "625d7005a4eb80027c4f2e09",
-                    "name": "Knock-Knock",
-                    "status": [
-                        "complete"
-                    ]
-                }
-            ]
-        }
-    },
     "675c15fbf7da9792a4059871": {
         "name": "Provide Viewership",
         "regular": {
@@ -63,6 +48,21 @@
                     }
                 ]
             }
+        }
+    },
+    "626148251ed3bb5bcc5bd9ed": {
+        "name": "Make Amends - Buyout",
+        "comment": "Getting Acquainted is only filled in for Regular and PvE, so Seasonal keeps its previous requirement",
+        "pvp-season": {
+            "taskRequirementsAdded": [
+                {
+                    "task": "625d7005a4eb80027c4f2e09",
+                    "name": "Knock-Knock",
+                    "status": [
+                        "complete"
+                    ]
+                }
+            ]
         }
     }
 }
